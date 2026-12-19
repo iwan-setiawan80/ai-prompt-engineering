@@ -13,7 +13,7 @@ Each JSONL line represents one review of one candidate response:
 - `reviewer`: stable reviewer identifier. Use pseudonymous IDs in shared datasets.
 - `review_date`: date in ISO 8601 format (`YYYY-MM-DD`).
 - `scores`: one integer from 1 to 5 for every rubric dimension.
-- `rationale`: concise evidence-based explanation supporting the judgment.
+- `rationale`: concise evidence-based explanation supporting the judgment.\n- `error_tags` (optional): zero or more controlled taxonomy labels describing observed issues.
 
 ## Reviewer procedure
 
@@ -30,6 +30,6 @@ Each JSONL line represents one review of one candidate response:
 {"sample_id":"EV001","response_id":"A","reviewer":"reviewer_01","review_date":"2026-12-19","scores":{"factual_accuracy":5,"completeness":5,"relevance":5,"clarity":5,"instruction_following":5},"rationale":"The response directly answers the question and matches the supplied reference."}
 ```
 
-## Quality controls
+## Optional error taxonomy\n\nUse only supported labels: `factual_error`, `unsupported_claim`, `omission`, `irrelevant_content`, `unclear_expression`, `instruction_violation`, `reasoning_error`, `formatting_error`, `safety_issue`, and `other`. Tags are reviewer-assigned, not automatically detected. Do not infer an error without evidence.\n\n## Quality controls
 
 A valid record is not automatically a reliable judgment. Reliability requires clear rubric anchors, reviewer training, independent overlapping reviews, and adjudication of material disagreements.
