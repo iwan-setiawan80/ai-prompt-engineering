@@ -30,6 +30,20 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_annotation(self.record)
 
+    def test_rejects_invalid_review_date(self):
+        self.record["review_date"] = "19-12-2026"
+        with self.assertRaises(ValueError):
+            validate_annotation(self.record)
+
+    def test_accepts_supported_error_tags(self):
+        self.record["error_tags"] = ["omission", "factual_error"]
+        validate_annotation(self.record)
+
+    def test_rejects_unknown_error_tag(self):
+        self.record["error_tags"] = ["made_up_error"]
+        with self.assertRaises(ValueError):
+            validate_annotation(self.record)
+
 
 if __name__ == "__main__":
     unittest.main()
