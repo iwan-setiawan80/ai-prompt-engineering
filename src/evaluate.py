@@ -71,7 +71,7 @@ def main() -> int:
         parser.error(str(exc))
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.csv_output:
         args.csv_output.parent.mkdir(parents=True, exist_ok=True)
         args.csv_output.write_text(render_csv(annotations), encoding="utf-8", newline="")
