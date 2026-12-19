@@ -2,7 +2,7 @@
 
 A reproducible, human-in-the-loop framework for evaluating, comparing, and analyzing large language model (LLM) responses.
 
-> **Project status:** Active development. The current implementation provides annotation validation and descriptive score aggregation. Pairwise analysis, reliability statistics, and the reporting interface are planned milestones and are not yet represented as completed capabilities.
+ > **Project status:** Active development. The framework supports human annotation validation, descriptive metrics, paired response comparisons, reviewer agreement analysis, reviewer-assigned error taxonomy, and JSON/CSV/HTML reporting. These outputs summarize the submitted sample and do not establish general model performance.
 
 ## Why this project exists
 
@@ -49,7 +49,7 @@ Requires Python 3.10 or newer. The current implementation uses the Python standa
 git clone https://github.com/iwan-setiawan80/ai-prompt-engineering.git
 cd ai-prompt-engineering
 python -m unittest discover -s tests -v
-python src/evaluate.py --annotations annotations/reviewer_annotations.jsonl
+python src/evaluate.py --annotations annotations/reviewer_annotations.jsonl --csv-output reports/annotations.csv --html-output reports/evaluation_report.html
 ```
 
 The annotation file is a local working artifact and is intentionally excluded from version control. Create it from the schema documented in [dataset/README.md](dataset/README.md).
