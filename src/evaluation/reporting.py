@@ -14,7 +14,8 @@ def render_csv(annotations: list[dict[str, Any]]) -> str:
     writer = csv.DictWriter(output, fieldnames=fields)
     writer.writeheader()
     for record in annotations:
-        row = {key: record.get(key, "") for key in fields}
+        row = {key: record.get(key, "") for key in ("sample_id", "response_id", "reviewer", "review_date", "rationale")}
+        row.update(record["scores"])
         row["error_tags"] = ";".join(record.get("error_tags", []))
         writer.writerow(row)
     return output.getvalue()
