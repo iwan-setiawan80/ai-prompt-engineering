@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iwan-setiawan80/ai-prompt-engineering/dataset/schemas/annotation.schema.json",
+  "title": "LLM Response Evaluation Annotation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sample_id", "response_id", "reviewer", "review_date", "scores", "rationale"],
+  "properties": {
+    "sample_id": {"type": "string", "minLength": 1},
+    "response_id": {"type": "string", "minLength": 1},
+    "reviewer": {"type": "string", "minLength": 1},
+    "review_date": {"type": "string", "format": "date"},
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["factual_accuracy", "completeness", "relevance", "clarity", "instruction_following"],
+      "properties": {
+        "factual_accuracy": {"type": "integer", "minimum": 1, "maximum": 5},
+        "completeness": {"type": "integer", "minimum": 1, "maximum": 5},
+        "relevance": {"type": "integer", "minimum": 1, "maximum": 5},
+        "clarity": {"type": "integer", "minimum": 1, "maximum": 5},
+        "instruction_following": {"type": "integer", "minimum": 1, "maximum": 5}
+      }
+    },
+    "rationale": {"type": "string", "minLength": 1}
+  }
+}
