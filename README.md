@@ -2,7 +2,7 @@
 
 A reproducible, human-in-the-loop framework for evaluating, comparing, and analyzing large language model (LLM) responses.
 
-> **Project status:** Active development. The framework supports annotation validation, descriptive metrics, paired response comparisons, reviewer agreement analysis, reviewer-assigned error taxonomy, and JSON/CSV/HTML reporting. Outputs describe the submitted sample and do not establish general model performance.
+> **Project status:** Active development. The framework supports annotation validation, descriptive metrics, paired response comparisons, reviewer agreement analysis, reviewer-assigned error taxonomy, JSON/CSV/HTML reporting, and a FastAPI service. Outputs describe the submitted sample and do not establish general model performance.
 
 ## Why this project exists
 
@@ -29,33 +29,86 @@ Each dimension uses an ordinal 1–5 rubric. Scores are reviewer judgments, not 
 - Pairwise Cohen's kappa on overlapping independent reviewer annotations.
 - Reviewer-assigned error taxonomy counts and material disagreement flags.
 - JSON summary plus optional flat CSV and self-contained HTML exports.
-- Automated unit tests and GitHub Actions CI.
+- FastAPI endpoints for health checks, annotation validation, analytics, and CSV/HTML exports.
+- Interactive OpenAPI documentation through Swagger UI.
+- Automated unit/API tests and GitHub Actions CI.
 
 ## Repository layout
 
 ```text
 dataset/       Evaluation cases, schemas, and dataset documentation
 docs/          Rubric, annotation protocol, architecture, and methodology
-src/           Evaluation implementation and CLI
-tests/         Automated unit tests
+src/           Evaluation implementation, CLI, and FastAPI application
+tests/         Automated unit and API tests
 annotations/   Local reviewer annotations (not committed)
 reports/       Generated summaries and exports
 .github/       Continuous integration workflow
 ```
 
-## Quick start
+## Installation
 
-Requires Python 3.10 or newer. The implementation uses the Python standard library.
+Requires Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/iwan-setiawan80/ai-prompt-engineering.git
 cd ai-prompt-engineering
+python -m pip install -e ".[test]"
 python -m unittest discover -s tests -v
+```
+
+## REST API
+
+Start the local API server:
+
+```bash
+uvicorn src.api:app --reload
+```
+
+Available endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Service health check |
+| POST | `/validate` | Validate reviewer annotation records |
+| POST | `/evaluate` | Generate descriptive evaluation analytics as JSON |
+| POST | `/reports/csv` | Export validated annotations as CSV |
+| POST | `/reports/html` | Export a self-contained HTML analytics report |
+
+Interactive API documentation is available at `http://127.0.0.1:8000/docs` while the server is running. The OpenAPI schema is available at `/openapi.json`.
+
+POST endpoints accept a JSON object with an `annotations` array. Each annotation must match [dataset/schemas/annotation.schema.json](dataset/schemas/annotation.schema.json). Invalid annotation records return HTTP 422 with validation details.
+
+Example request:
+
+```json
+{
+  "annotations": [
+    {
+      "sample_id": "EV001",
+      "response_id": "A",
+      "reviewer": "reviewer_01",
+      "review_date": "2026-12-19",
+      "scores": {
+        "factual_accuracy": 4,
+        "completeness": 4,
+        "relevance": 5,
+        "clarity": 4,
+        "instruction_following": 5
+      },
+      "rationale": "The response addresses the request and follows the stated constraints."
+    }
+  ]
+}
+```
+
+## CLI quick start
+
+The annotation file is a local working artifact and is intentionally excluded from version control.
+
+```bash
 python src/evaluate.py --annotations annotations/reviewer_annotations.jsonl
 python src/evaluate.py --annotations annotations/reviewer_annotations.jsonl --csv-output reports/annotations.csv --html-output reports/evaluation_report.html
 ```
-
-The annotation file is a local working artifact and is intentionally excluded from version control. Create it using the schema in [dataset/schemas/annotation.schema.json](dataset/schemas/annotation.schema.json).
 
 ## Analytics and interpretation
 
@@ -83,6 +136,7 @@ These statistics describe only the annotations provided. They do not establish s
 - [x] Error taxonomy and disagreement analysis
 - [x] CSV and HTML reporting
 - [x] Benchmark sampling methodology documentation
+- [x] FastAPI service and automated API tests
 - [ ] Expanded benchmark dataset with documented sampling and reviewer coverage
 - [ ] Calibration study and adjudication workflow
 
