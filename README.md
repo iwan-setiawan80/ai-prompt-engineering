@@ -2,7 +2,7 @@
 
 A reproducible, human-in-the-loop framework for evaluating, comparing, and analyzing large language model (LLM) responses.
 
-> **Project status:** Active development. The current implementation provides annotation validation and descriptive score aggregation. Pairwise analysis, reliability statistics, and the reporting interface are planned milestones and are not yet represented as completed capabilities.
+> **Project status:** Active development. The framework supports annotation validation, descriptive metrics, paired response comparisons, reviewer agreement analysis, reviewer-assigned error taxonomy, and JSON/CSV/HTML reporting. Outputs describe the submitted sample and do not establish general model performance.
 
 ## Why this project exists
 
@@ -22,41 +22,48 @@ Each dimension uses an ordinal 1–5 rubric. Scores are reviewer judgments, not 
 
 ## Current capabilities
 
-- JSONL-based pilot evaluation dataset.
-- Human annotation schema with reviewer, response, date, scores, and rationale.
-- Validation of required fields and score ranges.
-- Descriptive aggregation of reviewer-provided scores.
-- Unit tests for valid and invalid annotation records.
-- Machine-readable JSON summary output.
+- JSONL-based pilot evaluation dataset and formal annotation schema.
+- Validation of required fields, ISO review dates, score ranges, and optional error tags.
+- Descriptive mean and median aggregation of reviewer-provided scores.
+- Pairwise response comparison within each sample/reviewer group.
+- Pairwise Cohen's kappa on overlapping independent reviewer annotations.
+- Reviewer-assigned error taxonomy counts and material disagreement flags.
+- JSON summary plus optional flat CSV and self-contained HTML exports.
+- Automated unit tests and GitHub Actions CI.
 
 ## Repository layout
 
 ```text
-dataset/       Evaluation cases and dataset documentation
-docs/          Rubric and methodology
-src/           Evaluation implementation
-tests/         Automated tests
+dataset/       Evaluation cases, schemas, and dataset documentation
+docs/          Rubric, annotation protocol, architecture, and methodology
+src/           Evaluation implementation and CLI
+tests/         Automated unit tests
 annotations/   Local reviewer annotations (not committed)
-reports/       Generated summaries and project reports
+reports/       Generated summaries and exports
 .github/       Continuous integration workflow
 ```
 
 ## Quick start
 
-Requires Python 3.10 or newer. The current implementation uses the Python standard library.
+Requires Python 3.10 or newer. The implementation uses the Python standard library.
 
 ```bash
 git clone https://github.com/iwan-setiawan80/ai-prompt-engineering.git
 cd ai-prompt-engineering
 python -m unittest discover -s tests -v
 python src/evaluate.py --annotations annotations/reviewer_annotations.jsonl
+python src/evaluate.py --annotations annotations/reviewer_annotations.jsonl --csv-output reports/annotations.csv --html-output reports/evaluation_report.html
 ```
 
-The annotation file is a local working artifact and is intentionally excluded from version control. Create it from the schema documented in [dataset/README.md](dataset/README.md).
+The annotation file is a local working artifact and is intentionally excluded from version control. Create it using the schema in [dataset/schemas/annotation.schema.json](dataset/schemas/annotation.schema.json).
 
-## Output and interpretation
+## Analytics and interpretation
 
-The evaluator writes a JSON summary containing the annotation count, overall mean, and per-dimension means. These are descriptive statistics over submitted reviewer scores. They do not establish model quality, statistical significance, or generalization to a broader population.
+The JSON report includes descriptive score means/medians, pairwise comparisons, reviewer agreement, reviewer-assigned error-tag counts, and score-spread flags for material disagreements. CSV exports contain one row per annotation. HTML output is self-contained.
+
+Pairwise comparison requires exactly two response annotations for a sample/reviewer group. Inter-rater agreement requires at least two reviewers with overlapping sample/response items. Cohen's kappa is reported as null when undefined. Review [docs/advanced_analytics.md](docs/advanced_analytics.md) for definitions and caveats.
+
+These statistics describe only the annotations provided. They do not establish statistical significance, model superiority, or generalization to a broader population.
 
 ## Quality principles
 
@@ -64,23 +71,24 @@ The evaluator writes a JSON summary containing the annotation count, overall mea
 2. Preserve traceability through sample IDs, response IDs, reviewer IDs, and dates.
 3. Require evidence-based rationales for human judgments.
 4. Validate input data before computing metrics.
-5. Report limitations and sample sizes alongside results.
-6. Never present uncollected or illustrative results as empirical findings.
+5. Report sample sizes, coverage, and undefined statistics.
+6. Never present illustrative or uncollected results as empirical findings.
 
 ## Roadmap
 
 - [x] Pilot dataset and human evaluation rubric
 - [x] Annotation validation and descriptive aggregation
-- [x] Unit tests for core validation behavior
-- [ ] Pairwise response comparison
-- [ ] Inter-rater agreement analysis
-- [ ] Error taxonomy and disagreement analysis
-- [ ] CSV and HTML reporting
-- [ ] Expanded benchmark dataset and documented sampling protocol
+- [x] Pairwise response comparison
+- [x] Inter-rater agreement analysis (Cohen's kappa)
+- [x] Error taxonomy and disagreement analysis
+- [x] CSV and HTML reporting
+- [x] Benchmark sampling methodology documentation
+- [ ] Expanded benchmark dataset with documented sampling and reviewer coverage
+- [ ] Calibration study and adjudication workflow
 
 ## Limitations
 
-The pilot dataset is small and illustrative. Human annotations are required. Results depend on reviewer calibration, reference quality, task selection, and sample composition. Agreement metrics will only be meaningful after multiple independent reviewers assess overlapping items.
+The pilot dataset is small and illustrative. Human annotations are required. Agreement metrics are meaningful only when multiple independent reviewers assess overlapping items. Cohen's kappa is sensitive to score prevalence and sample size; it should be interpreted with overlap counts and qualitative review.
 
 ## License
 
