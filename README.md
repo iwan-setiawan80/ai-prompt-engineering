@@ -2,7 +2,7 @@
 
 A reproducible, human-in-the-loop framework for evaluating, comparing, and analyzing large language model (LLM) responses.
 
-> **Project status:** Active development. The framework supports annotation validation, descriptive metrics, paired response comparisons, reviewer agreement analysis, reviewer-assigned error taxonomy, JSON/CSV/HTML reporting, and a FastAPI service. Outputs describe the submitted sample and do not establish general model performance.
+> **Project status:** Core implementation complete; portfolio validation and documentation in progress. The framework supports annotation validation, descriptive metrics, paired response comparisons, reviewer agreement analysis, reviewer-assigned error taxonomy, JSON/CSV/HTML reporting, and a FastAPI service. Outputs describe the submitted sample and do not establish general model performance.
 
 ## Why this project exists
 
@@ -117,6 +117,17 @@ The JSON report includes descriptive score means/medians, pairwise comparisons, 
 Pairwise comparison requires exactly two response annotations for a sample/reviewer group. Inter-rater agreement requires at least two reviewers with overlapping sample/response items. Cohen's kappa is reported as null when undefined. Review [docs/advanced_analytics.md](docs/advanced_analytics.md) for definitions and caveats.
 
 These statistics describe only the annotations provided. They do not establish statistical significance, model superiority, or generalization to a broader population.
+
+## Verification
+
+The current implementation has passed the following checks:
+
+- **Automated tests:** 32 unit and API tests passed locally.
+- **Continuous integration:** GitHub Actions passed on Python 3.10, 3.11, 3.12, 3.13, and 3.14.
+- **API smoke test:** All five endpoints were manually exercised through Swagger UI and returned successful responses for valid test inputs.
+- **Input validation:** Negative tests confirmed HTTP 422 responses for an out-of-range score, a missing required field, an invalid date format, and an unsupported error tag.
+
+These checks demonstrate the tested behavior of the current implementation; they are not a claim of production readiness or exhaustive security validation.
 
 ## Quality principles
 
