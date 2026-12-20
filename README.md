@@ -101,6 +101,10 @@ Example request:
 }
 ```
 
+## Run the API demo
+
+Follow the [API Demo Guide](docs/demo.md) for a step-by-step walkthrough of the local service, including health checks, annotation validation, analytics, report exports, and a validation-failure example.
+
 ## CLI quick start
 
 The annotation file is a local working artifact and is intentionally excluded from version control.
